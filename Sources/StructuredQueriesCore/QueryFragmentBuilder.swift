@@ -22,6 +22,18 @@ public enum QueryFragmentBuilder<Clause> {
 }
 
 extension QueryFragmentBuilder<Bool> {
+  /// Support plain Bool expressions in result builders (Swift 6 compatibility).
+  /// These are emitted as literal TRUE/FALSE fragments.
+  public static func buildExpression(_ expression: Bool) -> [QueryFragment] {
+    [QueryFragment(expression ? "TRUE" : "FALSE")]
+  }
+
+  /// Support optional Bool expressions; nil emits no fragments.
+  public static func buildExpression(_ expression: Bool?) -> [QueryFragment] {
+    guard let value = expression else { return [] }
+    return [QueryFragment(value ? "TRUE" : "FALSE")]
+  }
+
   public static func buildArray(_ components: [[QueryFragment]]) -> [QueryFragment] {
     components.map { $0.joined(separator: " AND ") }
   }
